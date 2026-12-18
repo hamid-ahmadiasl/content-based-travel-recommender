@@ -1,0 +1,38 @@
+[
+  {
+    "step": "raw reviews",
+    "ratings": 4170080,
+    "users": 149230,
+    "items": 28080
+  },
+  {
+    "step": "drop missing user/place/rating",
+    "ratings": 4170080,
+    "users": 149230,
+    "items": 28080
+  },
+  {
+    "step": "valid ratings 1-5",
+    "ratings": 4170080,
+    "users": 149230,
+    "items": 28080
+  },
+  {
+    "step": "dedupe: latest per user/place",
+    "ratings": 4122188,
+    "users": 149230,
+    "items": 28080
+  },
+  {
+    "step": "place has metadata + categories",
+    "ratings": 4121937,
+    "users": 149230,
+    "items": 28068
+  },
+  {
+    "step": "k-core (users >= 5, places >= 5)",
+    "ratings": 4121933,
+    "users": 149230,
+    "items": 28067
+  }
+]

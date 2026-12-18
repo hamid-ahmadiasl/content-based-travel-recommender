@@ -2,11 +2,50 @@
 
 [![CI](https://github.com/hamid-ahmadiasl/content-based-travel-recommender/actions/workflows/ci.yml/badge.svg)](https://github.com/hamid-ahmadiasl/content-based-travel-recommender/actions/workflows/ci.yml)
 
-A **content-based recommender for Google Local reviews (Nevada)**: course-project module, re-implemented
-from scratch on the public raw data with my own cleaning, a proper train/test split and simple baselines.
+> Course project — Deep Learning (MSc), 2025/26 academic year (submitted June 2026): my content-based recommender module, re-implemented and extended.
+
+A **content-based recommender for Google Local reviews (Nevada)**, rebuilt from scratch for this Deep Learning
+course project on the public raw data, with my own cleaning, a proper train/test split and simple baselines.
 
 Places are described by their Google Maps categories; each user is described by the places they liked;
 a small neural network scores how well a place fits a user.
+
+## Data preprocessing
+
+Exploration notebook: [notebooks/01_preprocessing_eda.ipynb](notebooks/01_preprocessing_eda.ipynb).
+Step counts: [reports/preprocessing_stats.json](reports/preprocessing_stats.json) (written by `python -m content_recommender.clean`).
+
+| Step | Ratings | Users | Places | Why |
+|---|---:|---:|---:|---|
+| Raw Nevada 10-core reviews | 4,170,080 | 149,230 | 28,080 | starting point |
+| Drop missing user / place / rating | 4,170,080 | 149,230 | 28,080 | a rating without a user or place cannot be used (none were missing) |
+| Keep valid ratings 1–5 | 4,170,080 | 149,230 | 28,080 | guards against bad values (none found) |
+| One rating per user/place, keep the latest | 4,122,188 | 149,230 | 28,080 | 47,892 repeat reviews; the latest one is the user's current opinion, and duplicates would count one opinion twice |
+| Place has metadata and categories | 4,121,937 | 149,230 | 28,068 | the content model needs categories for every place |
+| 5-core (users and places with ≥ 5 ratings) | 4,121,933 | 149,230 | 28,067 | a profile from 1–2 ratings is mostly noise, and every user should keep ratings in both train and test |
+
+**Privacy.** Review text, reviewer names and Google user ids are dropped and users are re-numbered, because the model
+only needs who-rated-what and the categories; the text would add personal content without helping this method.
+
+![Cleaning funnel](reports/figures/funnel.png)
+
+**What the cleaned data looks like.**
+
+- Ratings are very positive: 59.2 % are 5 stars, 21.8 % 4, 10.4 % 3, 3.5 % 2, 5.0 % 1 (mean 4.27).
+- The user × place matrix is 149,230 × 28,067 with density 0.098 % (99.9 % empty).
+- Activity is long-tailed: a user has 6–895 ratings (median 17), a place 5–6,810 (median 44).
+- Places have 2,396 distinct categories, 2.71 per place on average (median 2, max 11).
+- Las Vegas has 61.4 % of all ratings; there are 216 cities, and 243 places have no city in their address.
+
+![Rating distribution](reports/figures/rating_distribution.png)
+![Ratings per user and per place](reports/figures/ratings_per_user_place.png)
+![Top categories and categories per place](reports/figures/categories.png)
+
+**Category features.** The vocabulary is the 50 most frequent categories (the 50th, "Ice cream shop", has 285 places).
+Each place gets a 1 for every vocabulary category it has, plus an **Other** column when it has none, so 51 features.
+There is no other frequency cutoff. These 50 categories cover 37.5 % of all category mentions; 54.9 % of places have
+at least one of them and 45.1 % fall into Other, with 1.47 active features per place on average. This coarse
+encoding is one reason the content model does not beat the place-average baseline (see Results).
 
 ## Method
 
@@ -42,7 +81,7 @@ on an 8-core CPU.
 not better. Categories say *what kind* of place it is, but not *how good* it is, which is most of what a star
 rating measures. The model is still useful for ranking places of the right kind for a new or sparse user.
 
-An earlier version built the profile including the target place (as in my original course submission).
+An earlier version built the profile including the target place (as in my original Deep Learning course project submission).
 That gave a lower training loss (0.0664 -> 0.0546) but a much worse test RMSE (1.437), because the model
 learned "this place is already in the profile -> high rating", which is never true for new places.
 Leave-one-out fixes that gap.
@@ -110,6 +149,8 @@ src/content_recommender/
   train.py    training, baselines, metrics (CLI)
   score.py    score / recommend places for one user
 scripts/      download_data.py, demo.py
+notebooks/    01_preprocessing_eda.ipynb (executed)
+reports/      preprocessing_stats.json, figures/
 tests/        pytest on synthetic data
 ```
 

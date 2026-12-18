@@ -61,3 +61,14 @@ def test_leave_one_out_removes_own_item():
     d = PreparedData(train, train, iv, uv, has, ["a", "b"], cnt)
     X = pair_features(d, train, leave_one_out=True).numpy()
     assert np.allclose(X[0, :2], [0, 1]) and np.allclose(X[1, :2], [1, 0])
+
+
+def test_clean_step_counts():
+    reviews = pd.DataFrame({"user_id": ["u1", "u1", "u2", None, "u3"], "gmap_id": ["g1", "g1", "g1", "g1", "g2"],
+                            "rating": [3, 5, 4, 2, 9], "time": [1, 2, 3, 4, 5]})
+    meta = pd.DataFrame({"gmap_id": ["g1"], "address": ["X, Reno, NV 1"], "category": [["Cafe"]],
+                         "avg_rating": [4.0], "num_of_reviews": [10]})
+    stats = []
+    clean(reviews, meta, min_user=1, min_item=1, stats=stats)
+    assert [s["ratings"] for s in stats] == [5, 4, 3, 2, 2, 2]
+    assert stats[-1]["users"] == 2 and stats[-1]["items"] == 1
