@@ -1,0 +1,13 @@
+data/
+outputs/
+*.csv
+*.csv.gz
+*.json.gz
+*.parquet
+*.pt
+*.pth
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
